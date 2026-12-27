@@ -21,7 +21,6 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - uses: android-actions/setup-android@v3
 
       - run: npm ci
 
