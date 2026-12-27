@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">همسات</string>
+    <string name="title_activity_main">همسات</string>
+    <string name="package_name">com.hamsat.quotes</string>
+    <string name="custom_url_scheme">com.hamsat.quotes</string>
+</resources>
