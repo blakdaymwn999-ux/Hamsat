@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e9eee7">
+<title>همسات</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #e9eee7;
+  color: #40564b;
+  text-align: center;
+}
+header {
+  padding: 35px 15px 15px;
+}
+header h1 {
+  font-size: 38px;
+  margin: 5px;
+  color: #587363;
+}
+header p { color: #82978a; }
+.card {
+  background: #fffdf8;
+  margin: 25px 18px;
+  padding: 35px 20px;
+  border-radius: 24px;
+  box-shadow: 0 8px 25px #71867520;
+}
+#quote {
+  font-size: 25px;
+  line-height: 1.9;
+  min-height: 120px;
+}
+button {
+  border: none;
+  padding: 14px;
+  margin: 7px;
+  border-radius: 15px;
+  font-size: 16px;
+  background: #789482;
+  color: white;
+  width: 85%;
+}
+button.secondary { background: #bd999b; }
+button.light { background: #e4e9df; color: #40564b; }
+#favorites {
+  margin: 20px;
+  text-align: right;
+}
+.item {
+  background: white;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 همسات</h1>
+<p>كلمات تلامس القلب</p>
+</header>
+
+<div class="card">
+<p id="quote">كن جميلاً ترى الحياة جميلة.</p>
+<button onclick="newQuote()">اقتباس جديد</button>
+<button class="secondary" onclick="addFavorite()">❤️ أضف للمفضلة</button>
+<button class="light" onclick="copyQuote()">نسخ الاقتباس</button>
+<button class="light" onclick="shareQuote()">مشاركة</button>
+</div>
+
+<button onclick="showFavorites()">📚 عرض المفضلة</button>
+<div id="favorites"></div>
+
+<script>
+const quotes = [
+"كن جميلاً ترى الحياة جميلة.",
+"بعض الصمت أجمل من ألف كلمة.",
+"لا تفقد الأمل، فالغد أجمل.",
+"ازرع الخير أينما كنت.",
+"الحياة لحظات، عشها بقلب سعيد.",
+"القلب الطيب لا يخسر أبداً.",
+"ابتسم، فالحياة تستحق.",
+"كل شيء جميل يأتي في وقته."
+];
+
+let current = quotes[0];
+let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+function newQuote() {
+  current = quotes[Math.floor(Math.random()*quotes.length)];
+  document.getElementById("quote").innerText = current;
+}
+
+function addFavorite() {
+  if (!favorites.includes(current)) {
+    favorites.push(current);
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+    alert("تم حفظ الاقتباس ❤️");
+  } else {
+    alert("الاقتباس محفوظ بالفعل");
+  }
+}
+
+function showFavorites() {
+  document.getElementById("favorites").innerHTML =
+  "<h3>اقتباساتي المفضلة ❤️</h3>" +
+  favorites.map(q => '<div class="item">' + q + '</div>').join("");
+}
+
+function copyQuote() {
+  navigator.clipboard.writeText(current)
+  .then(() => alert("تم نسخ الاقتباس"));
+}
+
+function shareQuote() {
+  if (navigator.share) {
+    navigator.share({text: current});
+  } else {
+    copyQuote();
+  }
+}
+</script>
+
+</body>
+</html>
