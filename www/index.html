@@ -40,6 +40,92 @@ input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff30;back
 #viewer button{position:absolute;top:25px;left:25px}
 footer{text-align:center;color:#777;font-size:12px;padding:30px}
 </style>
+<script type="module">
+ type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAsHo6lJV1nkDs19Wua2Hv9PKJ3gnb2YVY",
+  authDomain: "hamsat-8e754.firebaseapp.com",
+  projectId: "hamsat-8e754",
+  storageBucket: "hamsat-8e754.firebasestorage.app",
+  messagingSenderId: "279150256279",
+  appId: "1:279150256279:web:94f0b0918753e5ff8389d2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.adminLogin = async function() {
+  try {
+    const email = document.getElementById("adminEmail").value;
+    const password = document.getElementById("adminPassword").value;
+
+    await signInWithEmailAndPassword(auth, email, password);
+
+    const user = auth.currentUser;
+    const adminDoc = await getDocs(collection(db, "admins"));
+    const allowed = adminDoc.docs.some(d => d.id === user.uid);
+
+    if (!allowed) {
+      await auth.signOut();
+      alert("هذا الحساب ليس مديراً");
+      return;
+    }
+
+    document.getElementById("adminPanel").style.display = "block";
+    alert("مرحباً بك في همسات أدمن");
+    loadAdminQuotes();
+  } catch (e) {
+    alert("تعذر الدخول: " + e.message);
+  }
+};
+
+window.addAdminQuote = async function() {
+  if (!auth.currentUser) return alert("سجل الدخول أولاً");
+
+  try {
+    await addDoc(collection(db, "quotes"), {
+      text: document.getElementById("quoteText").value,
+      author: document.getElementById("quoteAuthor").value,
+      category: document.getElementById("quoteCategory").value
+    });
+
+    alert("تمت إضافة الاقتباس");
+    loadAdminQuotes();
+  } catch (e) {
+    alert("خطأ: " + e.message);
+  }
+};
+
+async function loadAdminQuotes() {
+  const result = await getDocs(collection(db, "quotes"));
+  document.getElementById("adminMessage").innerHTML =
+    result.docs.map(d =>
+      `<p>${d.data().text} — ${d.data().author}
+      <button onclick="deleteAdminQuote('${d.id}')">حذف</button></p>`
+    ).join("");
+}
+
+window.deleteAdminQuote = async function(id) {
+  if (!auth.currentUser || !confirm("هل تريد حذف الاقتباس؟")) return;
+  await deleteDoc(doc(db, "quotes", id));
+  loadAdminQuotes();
+};
+</script>
 </head>
 <body>
 
@@ -199,5 +285,75 @@ else alert(created.innerText);
 
 render();newQuote();
 </script>
+<section id="admin" style="display:none;padding:20px">
+<h2>همسات أدمن 👑</h2>
+<input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
+<input id="adminPassword" type="password" placeholder="كلمة المرور">
+<button onclick="adminLogin()">دخول المدير</button>
+<hr>
+<div id="adminPanel" style="display:none">
+<h3>إضافة اقتباس</h3>
+<input id="quoteText" placeholder="اكتب الاقتباس">
+<input id="quoteAuthor" placeholder="اسم الكاتب">
+<input id="quoteCategory" placeholder="التصنيف">
+<button onclick="addAdminQuote()">إضافة الاقتباس</button>
+<p id="adminMessage"></p>
+</div>
+</section>
+
+<button onclick="document.getElementById('admin').style.display='block'">
+همسات أدمن
+</button>
+
+<style>
+#hamsatExtras button{border:0;border-radius:12px;padding:11px;margin:5px;background:#e7c98b;color:#17151a;font-weight:bold}
+#hTools{position:fixed;bottom:85px;left:10px;z-index:9998}
+#hPanel{display:none;position:fixed;inset:0;z-index:9999;background:#171725;color:white;overflow:auto;padding:20px}
+#hPanel button.book{display:block;width:100%;text-align:right;background:#ffffff18;color:white;padding:15px}
+#hPanel .inside{max-width:600px;margin:25px auto}
+#hSplash{position:fixed;inset:0;z-index:10000;background:#171725;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#e7c98b;animation:hfade 3s forwards}
+#hSplash b{font-size:48px;animation:hpulse 1.5s infinite alternate}
+@keyframes hpulse{to{transform:scale(1.12)}}
+@keyframes hfade{0%,75%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+body[data-h-theme=light]{background:#f3f0e8!important;color:#292820!important}
+body[data-h-theme=green]{background:#193528!important}
+body[data-h-theme=rose]{background:#432c3b!important}
+</style>
+<div id="hamsatExtras">
+<div id="hSplash"><b>همسات</b><p>كلمات تلامس القلب</p></div>
+<div id="hTools">
+<button onclick="hLibrary()">📚 المكتبة</button>
+<button onclick="hThemes()">🎨 المظاهر</button>
+<button onclick="hFonts()">Aa الخط</button>
+</div>
+<div id="hPanel"><div class="inside">
+<button onclick="hClose()">إغلاق ✕</button>
+<div id="hContent"></div>
+</div></div>
+</div>
+<script>
+const hBooks=[
+["قصة: نافذة الأمل","في قرية هادئة كان سامر يحلم أن يصبح معلماً. قرأ كل ليلة واجتهد رغم الصعوبات. وبعد سنوات عاد إلى قريته معلماً، وفتح باب المدرسة لكل طفل. تعلم أن الأمل يحتاج إلى صبر وعمل."],
+["رواية: طريق النور","الفصل الأول: غادر آدم قريته بحثاً عن بداية جديدة. حمل دفتر أبيه وذكرياته. الفصل الثاني: التقى صديقاً علمه أن الشجاعة هي مواصلة الطريق رغم الخوف. الفصل الثالث: عاد إلى قريته ليبدأ مشروعاً يساعد أهلها."],
+["كتاب: دروس الحياة","الوقت: أثمن ما نملك، فاستعمله فيما ينفع. الصبر: ليس انتظاراً بلا عمل، بل استمرار في السعي. الرحمة: كلمة طيبة أو مساعدة صغيرة قد تصنع فرقاً كبيراً."],
+["قصة: شجرة الجدة","كانت الجدة تسقي شجرة صغيرة كل صباح. سألها حفيدها لماذا تتعب من أجلها؟ قالت: بعض الأشياء الجميلة تحتاج وقتاً. كبرت الشجرة وصارت ظلاً يجتمع تحته أهل القرية."]
+];
+function hClose(){document.getElementById("hPanel").style.display="none"}
+function hShow(){document.getElementById("hPanel").style.display="block"}
+function hLibrary(){
+let c=document.getElementById("hContent");c.innerHTML="<h2>📚 مكتبة همسات</h2><p>قراءة دون إنترنت</p>";
+hBooks.forEach((b,i)=>{let x=document.createElement("button");x.className="book";x.textContent=b[0];x.onclick=()=>{c.innerHTML="";let back=document.createElement("button");back.textContent="رجوع";back.onclick=hLibrary;c.append(back);let t=document.createElement("h2");t.textContent=b[0];c.append(t);let p=document.createElement("p");p.style.cssText="line-height:2.3;font-size:19px;white-space:pre-wrap";p.textContent=b[1];c.append(p)};c.append(x)});
+hShow()}
+function hThemes(){
+let c=document.getElementById("hContent");c.innerHTML="<h2>🎨 اختر المظهر</h2>";
+[["dark","ليلي"],["light","نهاري"],["green","أخضر هادئ"],["rose","وردي"]].forEach(([v,n])=>{let b=document.createElement("button");b.textContent=n;b.onclick=()=>{document.body.dataset.hTheme=v;localStorage.setItem("hTheme",v)};c.append(b)});
+hShow()}
+function hFonts(){
+let c=document.getElementById("hContent");c.innerHTML="<h2>اختر الخط</h2>";
+[["Arial","عادي"],["Tahoma","واضح"],["serif","نسخي"],["sans-serif","بسيط"]].forEach(([v,n])=>{let b=document.createElement("button");b.textContent=n;b.onclick=()=>{document.body.style.fontFamily=v;localStorage.setItem("hFont",v)};c.append(b)});
+hShow()}
+try{let t=localStorage.getItem("hTheme");if(t)document.body.dataset.hTheme=t;let f=localStorage.getItem("hFont");if(f)document.body.style.fontFamily=f}catch(e){}
+</script>
+
 </body>
 </html>

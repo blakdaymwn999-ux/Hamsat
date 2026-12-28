@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/core": "^9.2.1",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1"

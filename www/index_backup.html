@@ -1,132 +1,203 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#e9eee7">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101018">
 <title>همسات</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: sans-serif;
-  background: #e9eee7;
-  color: #40564b;
-  text-align: center;
-}
-header {
-  padding: 35px 15px 15px;
-}
-header h1 {
-  font-size: 38px;
-  margin: 5px;
-  color: #587363;
-}
-header p { color: #82978a; }
-.card {
-  background: #fffdf8;
-  margin: 25px 18px;
-  padding: 35px 20px;
-  border-radius: 24px;
-  box-shadow: 0 8px 25px #71867520;
-}
-#quote {
-  font-size: 25px;
-  line-height: 1.9;
-  min-height: 120px;
-}
-button {
-  border: none;
-  padding: 14px;
-  margin: 7px;
-  border-radius: 15px;
-  font-size: 16px;
-  background: #789482;
-  color: white;
-  width: 85%;
-}
-button.secondary { background: #bd999b; }
-button.light { background: #e4e9df; color: #40564b; }
-#favorites {
-  margin: 20px;
-  text-align: right;
-}
-.item {
-  background: white;
-  padding: 15px;
-  margin: 10px 0;
-  border-radius: 14px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#101018,#17182a,#101018);color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:25px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#e7c98b}
+.logo small{display:block;font-size:11px;color:#aaa;font-weight:normal;margin-top:5px}
+button{cursor:pointer;font-family:inherit}
+.icon{background:#ffffff12;border:1px solid #ffffff20;color:white;padding:10px;border-radius:13px}
+section{display:none;padding:12px 18px}
+section.active{display:block}
+h2{font-size:21px;margin:12px 0}
+.sub{color:#aaa;font-size:13px;margin-bottom:18px}
+.hero{height:210px;border-radius:23px;background:linear-gradient(0deg,#000c,transparent),url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900') center/cover;display:flex;flex-direction:column;justify-content:end;padding:22px;margin-bottom:25px}
+.hero h2{font-size:25px;margin:0 0 8px}
+.hero p{color:#eee;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.card{background:#ffffff0d;border:1px solid #ffffff19;border-radius:18px;overflow:hidden}
+.card img{width:100%;height:130px;object-fit:cover;display:block}
+.card div{padding:12px;font-size:14px}
+.card button{background:none;border:0;color:#e7c98b;font-size:13px;padding:8px}
+.quote{background:#ffffff0d;border:1px solid #ffffff20;border-radius:20px;padding:23px;margin:15px 0;line-height:2;font-size:19px;text-align:center}
+.gold{color:#e7c98b}
+.action{background:#e7c98b;color:#17151a;border:0;padding:12px 20px;border-radius:13px;font-weight:bold}
+.secondary{background:#ffffff13;color:white;border:1px solid #ffffff20;padding:11px;border-radius:12px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171722ed;backdrop-filter:blur(18px);border-top:1px solid #ffffff20;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#aaa;font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center}
+nav button span{font-size:20px}
+nav button.selected{color:#e7c98b}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff10;color:white;margin:10px 0}
+#viewer{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:20px}
+#viewer img{max-width:100%;max-height:75vh;border-radius:15px}
+#viewer button{position:absolute;top:25px;left:25px}
+footer{text-align:center;color:#777;font-size:12px;padding:30px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🌿 همسات</h1>
-<p>كلمات تلامس القلب</p>
+ <div class="logo">همسات<small>مساحة للجمال والإحساس</small></div>
+ <button class="icon" onclick="show('favorites')">♡</button>
 </header>
 
-<div class="card">
-<p id="quote">كن جميلاً ترى الحياة جميلة.</p>
-<button onclick="newQuote()">اقتباس جديد</button>
-<button class="secondary" onclick="addFavorite()">❤️ أضف للمفضلة</button>
-<button class="light" onclick="copyQuote()">نسخ الاقتباس</button>
-<button class="light" onclick="shareQuote()">مشاركة</button>
+<section id="home" class="active">
+ <div class="hero">
+  <h2>مرحباً بك في همسات</h2>
+  <p>هنا تجد الكلمات التي تشبه قلبك.</p>
+ </div>
+ <h2>اكتشف عوالم همسات</h2>
+ <p class="sub">مساحات متنوعة من الجمال والإلهام</p>
+ <div class="grid" id="homeGrid"></div>
+ <h2>همسة اليوم</h2>
+ <div class="quote" id="daily"></div>
+ <div class="actions"><button class="action" onclick="newQuote()">همسة أخرى</button></div>
+</section>
+
+<section id="feelings">
+ <h2>عالم المشاعر</h2><p class="sub">اختر الشعور الذي يشبهك</p>
+ <div class="grid" id="feelGrid"></div>
+</section>
+
+<section id="gallery">
+ <h2>معرض الصور</h2><p class="sub">لحظات جميلة تستحق المشاهدة</p>
+ <div class="grid" id="galleryGrid"></div>
+ <div class="actions"><button class="action" onclick="morePhotos()">صور أخرى</button></div>
+</section>
+
+<section id="quotes">
+ <h2>الخواطر والاقتباسات</h2>
+ <div class="quote" id="quoteText"></div>
+ <div class="actions">
+ <button class="action" onclick="newQuote()">اقتباس جديد</button>
+ <button class="secondary" onclick="shareQuote()">مشاركة</button>
+ </div>
+</section>
+
+<section id="wallpapers">
+ <h2>خلفيات الهاتف</h2><p class="sub">صور جميلة لشاشة هاتفك</p>
+ <div class="grid" id="wallGrid"></div>
+</section>
+
+<section id="calm">
+ <h2>المساحة الهادئة</h2>
+ <div class="hero" style="background-image:linear-gradient(0deg,#000c,transparent),url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900')">
+ <h2>خذ نفساً عميقاً</h2><p>امنح نفسك لحظة من الهدوء.</p>
+ </div>
+ <div class="quote">ليس عليك أن تكون قوياً طوال الوقت. أحياناً يكفي أن تمنح نفسك بعض الراحة.</div>
+</section>
+
+<section id="favorites">
+ <h2>مفضلتي ♡</h2><p class="sub">كل ما أحببت الاحتفاظ به</p>
+ <div class="grid" id="favGrid"></div>
+</section>
+
+<section id="create">
+ <h2>صمّم عبارتك</h2>
+ <p class="sub">اكتب كلماتك وشاركها بصورة</p>
+ <input id="myText" placeholder="اكتب عبارتك هنا...">
+ <button class="action" onclick="makeQuote()">إنشاء العبارة</button>
+ <div id="created" class="quote" style="margin-top:20px"></div>
+ <button class="secondary" onclick="shareCreated()">مشاركة العبارة</button>
+</section>
+
+<footer>همسات © 2026<br>تطوير وتصميم: رابح أبكر</footer>
+
+<nav>
+ <button class="selected" onclick="show('home',this)"><span>⌂</span>الرئيسية</button>
+ <button onclick="show('feelings',this)"><span>♡</span>المشاعر</button>
+ <button onclick="show('gallery',this)"><span>▧</span>الصور</button>
+ <button onclick="show('quotes',this)"><span>✧</span>الخواطر</button>
+ <button onclick="show('wallpapers',this)"><span>▣</span>الخلفيات</button>
+ <button onclick="show('create',this)"><span>✎</span>صمّم</button>
+</nav>
+
+<div id="viewer" onclick="this.style.display='none'">
+ <button class="icon">إغلاق ✕</button>
+ <img id="bigImage" src="">
 </div>
 
-<button onclick="showFavorites()">📚 عرض المفضلة</button>
-<div id="favorites"></div>
-
 <script>
-const quotes = [
-"كن جميلاً ترى الحياة جميلة.",
-"بعض الصمت أجمل من ألف كلمة.",
-"لا تفقد الأمل، فالغد أجمل.",
-"ازرع الخير أينما كنت.",
-"الحياة لحظات، عشها بقلب سعيد.",
-"القلب الطيب لا يخسر أبداً.",
-"ابتسم، فالحياة تستحق.",
-"كل شيء جميل يأتي في وقته."
+const photos=[
+["الطبيعة","photo-1470252649378-9c29740c9fa8"],
+["الغروب","photo-1500530855697-b586d89ba3ee"],
+["الجبال","photo-1464822759023-fed622ff2c3b"],
+["البحر","photo-1507525428034-b723cf961d3e"],
+["الزهور","photo-1490750967868-88aa4486c946"],
+["الغابة","photo-1441974231531-c6227db76b6e"],
+["السماء","photo-1472214103451-9374bd1c798e"],
+["الهدوء","photo-1470770841072-f978cf4d019e"],
+["القمر","photo-1519681393784-d120267933ba"],
+["الطريق","photo-1500534623283-312aade485b7"],
+["الصباح","photo-1500382017468-9049fed747ef"],
+["الورود","photo-1497250681960-ef046c08a56e"]
 ];
-
-let current = quotes[0];
-let favorites = JSON.parse(localStorage.getItem("favorites") || "[]");
-
-function newQuote() {
-  current = quotes[Math.floor(Math.random()*quotes.length)];
-  document.getElementById("quote").innerText = current;
+const feelings=["الحب","الشوق","الحنين","السعادة","الفراق","الأمل"];
+const words=[
+"بعض الكلمات لا تُقال، بل تشعر بها القلوب.",
+"كن جميلاً، فالحياة لا تحتاج إلى مزيد من القسوة.",
+"سيأتي يوم تبتسم فيه لأنك لم تستسلم.",
+"هناك أشخاص يسكنون القلب مهما ابتعدت المسافات.",
+"لا تفقد الأمل، فبعد الليل فجر جميل.",
+"أحياناً يكون الصمت أبلغ من ألف كلمة.",
+"الحياة لحظات، اجعل منها ما يستحق الذكرى.",
+"أجمل الأشياء تأتي دون موعد.",
+"ازرع الطيبة أينما مررت، فالأثر الجميل يبقى."
+];
+let currentQuote=words[0];
+let favorites=JSON.parse(localStorage.getItem("hamsatFav")||"[]");
+function url(id){return "https://images.unsplash.com/"+id+"?auto=format&fit=crop&w=700&q=85"}
+function card(p,i){let u=url(p[1]);return `<div class="card"><img src="${u}" loading="lazy" onclick="view('${u}')"><div>${p[0]}<br><button onclick="favorite('${p[0]}','${p[1]}')">♡ المفضلة</button><br><button onclick="downloadImage('${u}')">⬇ تنزيل</button> <button onclick="shareImage('${u}')">↗ مشاركة</button></div></div>`}
+function render(){
+homeGrid.innerHTML=photos.slice(0,4).map(card).join("");
+galleryGrid.innerHTML=photos.map(card).join("");
+wallGrid.innerHTML=photos.slice(2).map(card).join("");
+feelGrid.innerHTML=feelings.map((x,i)=>`<div class="card" onclick="show('quotes')"><img src="${url(photos[i].at(0)==='x'?photos[0][1]:photos[i][1])}"><div>${x}</div></div>`).join("");
+favGrid.innerHTML=favorites.length?favorites.map(p=>card(p)).join(""):"<p>لم تحفظ أي شيء بعد.</p>";
+}
+function show(id,btn){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("selected"));
+if(btn)btn.classList.add("selected");
+if(id==="favorites")render();
+window.scrollTo(0,0);
+}
+function newQuote(){
+currentQuote=words[Math.floor(Math.random()*words.length)];
+daily.innerText=currentQuote;quoteText.innerText=currentQuote;
+}
+function favorite(name,img){
+if(favorites.some(p=>p[0]===name)){favorites=favorites.filter(p=>p[0]!==name)}
+else favorites.push([name,img]);
+localStorage.setItem("hamsatFav",JSON.stringify(favorites));
+render();
+}
+function view(src){bigImage.src=src;viewer.style.display="flex"}
+async function downloadImage(src){try{let r=await fetch(src);let b=await r.blob();let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Hamsat-image.jpg';a.click();URL.revokeObjectURL(a.href)}catch(e){alert('تعذر التنزيل، حاول فتح الصورة ثم حفظها')}}
+async function shareImage(src){try{let r=await fetch(src);let b=await r.blob();let f=new File([b],'Hamsat.jpg',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'همسات'});else if(navigator.share)await navigator.share({url:src,title:'همسات'});else alert('المشاركة غير مدعومة')}catch(e){alert('تعذرت المشاركة الآن')}}
+function morePhotos(){
+photos.push(["صورة جديدة","photo-1518837695005-2083093ee35b"]);
+galleryGrid.innerHTML=photos.map(card).join("");
+}
+function shareQuote(){
+if(navigator.share)navigator.share({text:currentQuote});
+else navigator.clipboard?.writeText(currentQuote).then(()=>alert("تم نسخ العبارة"));
+}
+function makeQuote(){created.innerText=myText.value||"اكتب عبارتك أولاً";}
+function shareCreated(){
+if(navigator.share)navigator.share({text:created.innerText});
+else alert(created.innerText);
 }
 
-function addFavorite() {
-  if (!favorites.includes(current)) {
-    favorites.push(current);
-    localStorage.setItem("favorites", JSON.stringify(favorites));
-    alert("تم حفظ الاقتباس ❤️");
-  } else {
-    alert("الاقتباس محفوظ بالفعل");
-  }
-}
-
-function showFavorites() {
-  document.getElementById("favorites").innerHTML =
-  "<h3>اقتباساتي المفضلة ❤️</h3>" +
-  favorites.map(q => '<div class="item">' + q + '</div>').join("");
-}
-
-function copyQuote() {
-  navigator.clipboard.writeText(current)
-  .then(() => alert("تم نسخ الاقتباس"));
-}
-
-function shareQuote() {
-  if (navigator.share) {
-    navigator.share({text: current});
-  } else {
-    copyQuote();
-  }
-}
+render();newQuote();
 </script>
-
 </body>
 </html>
